@@ -1,0 +1,145 @@
+﻿@model OrderCreateVM
+@using FinalProjectFiruz.Abstraction
+@using FinalProjectFiruz.ViewModels
+@inject IBasketService _basketService
+@{
+    var basketItem = await _basketService.GetBasketItemsAsync();
+    var totalPrice = basketItem.Sum(x => x.Product.Price * x.Count);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Place Your Order — Glacier</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="~/assets/css/orderstyles.css">
+
+</head>
+<body>
+
+    <main class="order-page">
+
+        <!-- Heading -->
+        <header class="order-heading">
+            <span class="eyebrow">Glacier Shop</span>
+            <h1>Complete your <em>order</em></h1>
+            <div class="divider"></div>
+        </header>
+
+        <form action="#" method="post" novalidate>
+
+            <!-- ① Personal Information -->
+            <section class="card">
+                <h2 class="card-title"><span class="step">1</span> Personal Information</h2>
+                <div class="grid-2">
+                   
+                   
+                    <div class="field span-2">
+                        <label for="phone">Phone Number</label>
+                        <div class="phone-row">
+                            <div class="select-wrap">
+                                <select name="phone_code" aria-label="Country code">
+                                    <option value="+1">🇺🇸 +1</option>
+                                    <option value="+44">🇬🇧 +44</option>
+                                    <option value="+49">🇩🇪 +49</option>
+                                    <option value="+33">🇫🇷 +33</option>
+                                    <option value="+47">🇳🇴 +47</option>
+                                    <option value="+46">🇸🇪 +46</option>
+                                    <option value="+358">🇫🇮 +358</option>
+                                    <option value="+7">🇷🇺 +7</option>
+                                </select>
+                            </div>
+                            <input asp-for="PhoneNumber" id="phone" type="tel" name="phone" placeholder="555 012 3456" autocomplete="tel-national" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ② Shipping Address -->
+            <section class="card">
+                <h2 class="card-title"><span class="step">2</span> Shipping Address</h2>
+                <div class="grid-2">
+                    <div class="field span-2">
+                        <label for="address-line1">Street Address</label>
+                        <input asp-for="Address" id="address-line1" type="text" name="address_line1" placeholder="14 Fjord Lane" autocomplete="address-line1" required />
+                    </div>
+                    
+                    <div class="field">
+                        <label for="city">City</label>
+                        <input asp-for="City" id="city" type="text" name="city" placeholder="Reykjavík" autocomplete="address-level2" required />
+                    </div>
+                    <div class="field">
+                        <label for="zip">Postal / ZIP Code</label>
+                        <input asp-for="PostCode" id="zip" type="text" name="zip" placeholder="101" autocomplete="postal-code" required />
+                    </div>
+                    
+                    <div class="field">
+                        <label for="country">Country</label>
+                        <div class="select-wrap">
+                            <select asp-for="Country" id="country" name="country" autocomplete="country" required>
+                                <option value="" disabled selected>Select country</option>
+                                <option>Iceland</option>
+                                <option>Norway</option>
+                                <option>Sweden</option>
+                                <option>Finland</option>
+                                <option>Denmark</option>
+                                <option>United States</option>
+                                <option>United Kingdom</option>
+                                <option>Germany</option>
+                                <option>France</option>
+                                <option>Canada</option>
+                                <option>Australia</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field span-2">
+                        <label for="notes">Delivery Notes <span style="text-transform:none;font-weight:300">(optional)</span></label>
+                        <textarea id="notes" name="notes" placeholder="Gate code, specific instructions, preferred drop-off spot…"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ③ Order Summary -->
+            <section class="card">
+                <h2 class="card-title"><span class="step">3</span> Order Summary</h2>
+                <ul class="summary-list">
+                    @foreach(var item in basketItem)
+                    {
+                        <li>
+                            <span><span class="item-name">@item.Product.Title</span><span class="item-qty">× @item.Count</span></span>
+                            <span class="item-price">$@(item.Count * item.Product.Price)</span>
+                        </li>
+                    }
+                    
+
+                </ul>
+                
+                <div class="summary-total">
+                    <span>Total</span>
+                    <span>$@totalPrice</span>
+                </div>
+
+
+                
+            </section>
+
+            <!-- Submit -->
+            <div class="submit-area">
+                <form asp-action="Index" asp-controller="Home" asp-area="">
+
+                <button type="submit" class="btn-submit">Place Order →</button>
+                </form>
+
+                <p class="terms-note">
+                    By placing your order you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.<br>
+                    Your payment details are encrypted and never stored on our servers.
+                </p>
+            </div>
+
+        </form>
+    </main>
+
+</body>
+</html>
